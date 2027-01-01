@@ -6,9 +6,10 @@ import {
   spring,
   Easing,
   random,
+  Sequence,
 } from "remotion";
 import { C, FONT_SERIF, FONT_SANS, headline, subLine, tagStyle } from "./theme";
-import { ParticleField, AuroraBg, Counter } from "./visuals";
+import { ParticleField, AuroraBg, Counter, KenBurnsPhoto, PhotoChip } from "./visuals";
 
 /* ============ S5 校训（今日何成） 1140-1380 ============ */
 export const Motto: React.FC = () => {
@@ -387,10 +388,14 @@ export const Maker: React.FC = () => {
         </h1>
       </div>
 
-      {/* 悬浮标签卡 */}
+      {/* 悬浮标签卡（前段展示，照片段淡出） */}
       {labels.map((l, i) => {
         const s = spring({ frame: frame - 70 - i * 18, fps, config: { damping: 13 } });
         const float = Math.sin(frame / 30 + i * 1.3) * 8;
+        const fade = interpolate(frame, [105, 120], [1, 0], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        });
         return (
           <div
             key={i}
@@ -403,7 +408,7 @@ export const Maker: React.FC = () => {
               background: "rgba(3,7,18,0.72)",
               border: `1px solid ${l.c}66`,
               boxShadow: `0 0 30px ${l.c}22`,
-              opacity: s,
+              opacity: s * fade,
               transform: `translateY(${(1 - s) * 40 + float}px)`,
               backdropFilter: "blur(6px)",
             }}
@@ -425,6 +430,16 @@ export const Maker: React.FC = () => {
           </div>
         );
       })}
+
+      {/* 实拍影像段：首届创客大赛 · 承办校致辞 + 大赛现场 */}
+      <Sequence from={120} durationInFrames={60}>
+        <KenBurnsPhoto src="photos/maker-speech.jpg" zoomDir="in" panX={-14} dim={0.4} fadeIn={8} />
+        <PhotoChip text="江阴市首届校园创客大赛 · 承办校致辞" color={C.violet} delay={12} />
+      </Sequence>
+      <Sequence from={180} durationInFrames={60}>
+        <KenBurnsPhoto src="photos/maker-scene.jpg" zoomDir="out" panX={14} dim={0.4} fadeIn={8} />
+        <PhotoChip text="99 所学校 · 700 余名选手同场竞技" color={C.cyan} delay={12} />
+      </Sequence>
     </div>
   );
 };

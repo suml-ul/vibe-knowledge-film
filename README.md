@@ -42,4 +42,16 @@ npm run render   # 渲染成片
 - Remotion 4（React 视频渲染）
 - @remotion/google-fonts（Noto Serif SC / Noto Sans SC）
 - 纯程序化视觉：SVG 场景、粒子系统、弹簧动效、数字滚动
+- 实拍影像层：Ken Burns 运镜 + 压暗调色 + 角标字幕
 - BGM 分析：RMS 能量包络提取节奏锚点，卡点转场
+
+## 实拍图片来源
+
+| 素材 | 内容 | 来源 |
+| --- | --- | --- |
+| `boat-cross40.jpg` | 「渡江第一船中队」创建 40 周年模拟渡江活动 | 江阴市关工委官网（ggw.jiangyin.gov.cn）2024-10-14 报道配图 |
+| `boat-flag40.jpg` | 第 41 任授旗现场（40 周年主题活动） | 同上 |
+| `maker-speech.jpg` | 首届校园创客大赛承办校致辞 | 江阴市科技局官网（kx.jiangyin.gov.cn）2025-05-13 报道配图 |
+| `maker-scene.jpg` | 首届校园创客大赛启动仪式（大屏：承办单位江阴初级中学教育集团） | 同上 |
+| `city-day.jpg` / `city-night.jpg` / `garden-pagoda.jpg` | 江阴城市航拍 / 城市夜景 / 江南园林（兴国塔），用作氛围影像 | 网络公开图片（必应图片索引） |
+

@@ -6,9 +6,10 @@ import {
   spring,
   Easing,
   random,
+  Sequence,
 } from "remotion";
 import { C, FONT_SERIF, FONT_SANS, headline, subLine, tagStyle } from "./theme";
-import { ParticleField, AuroraBg, Counter } from "./visuals";
+import { ParticleField, AuroraBg, Counter, KenBurnsPhoto, PhotoChip } from "./visuals";
 
 /* ============ S1 一问（冷开场） 0-240 ============ */
 export const Opening: React.FC = () => {
@@ -148,7 +149,8 @@ export const History: React.FC = () => {
 
   return (
     <div style={{ position: "absolute", inset: 0, background: C.bg2 }}>
-      <AuroraBg colors={["#78350f", "#312e81"]} intensity={0.3} />
+      {/* 实景底：江阴城市航拍（暗化 Ken Burns） */}
+      <KenBurnsPhoto src="photos/city-day.jpg" zoomDir="in" panX={-18} dim={0.72} opacity={0.55} fadeIn={30} />
       <ParticleField count={40} color={C.gold} seed="hi" speed={0.4} size={2} />
 
       <div style={{ position: "absolute", top: 110, left: 160 }}>
@@ -260,127 +262,19 @@ export const History: React.FC = () => {
   );
 };
 
-/* ============ S3 校园（江南园林） 600-840 ============ */
+/* ============ S3 校园（实拍影像 · 宣传片段落） 600-840 ============ */
 export const Campus: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  const mountainS = spring({ frame: frame - 5, fps, config: { damping: 15 } });
-  const bridgeS = spring({ frame: frame - 30, fps, config: { damping: 13 } });
   const facts = ["占地约 11.3 万㎡", "建筑面积 6 万㎡", "中西合璧", "泮池 · 文脉公园"];
 
   return (
     <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg,#0a1020 0%,#101830 55%,#1a2540 100%)" }}>
-      {/* 晨光 */}
-      <div
-        style={{
-          position: "absolute",
-          width: 1600,
-          height: 900,
-          left: 160,
-          top: -350,
-          background: `radial-gradient(ellipse, rgba(251,191,36,0.22) 0%, transparent 60%)`,
-          filter: "blur(30px)",
-        }}
-      />
-
-      {/* 远山（多层水墨） */}
-      {[0, 1, 2].map((layer) => {
-        const amp = 60 + layer * 30;
-        const baseY = 560 + layer * 70;
-        const drift = frame * (0.12 + layer * 0.08);
-        const pts: string[] = [];
-        for (let x = -100; x <= 2100; x += 60) {
-          const y =
-            baseY -
-            Math.abs(Math.sin((x + drift) / 320 + layer * 2)) * amp * (0.7 + 0.3 * Math.sin((x + drift) / 150));
-          pts.push(`${x},${y}`);
-        }
-        return (
-          <polyline
-            key={layer}
-            points={pts.join(" ")}
-            fill="none"
-            stroke={`rgba(168,200,240,${0.3 + layer * 0.15})`}
-            strokeWidth={3}
-            opacity={mountainS}
-          />
-        );
-      })}
-
-      {/* 月亮 */}
-      <svg width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
-        <circle cx={1520} cy={210} r={58} fill="rgba(251,237,205,0.9)" opacity={mountainS} />
-        <circle cx={1520} cy={210} r={110} fill="none" stroke="rgba(251,237,205,0.25)" strokeWidth={1.5} />
-        <circle cx={1520} cy={210} r={160} fill="none" stroke="rgba(251,237,205,0.12)" strokeWidth={1} />
-      </svg>
-
-      {/* 水面涟漪 */}
-      {[0, 1, 2, 3].map((r) => {
-        const ph = ((frame * 1.2 + r * 90) % 360) / 360;
-        const w = 200 + ph * 500;
-        return (
-          <ellipse
-            key={r}
-            cx={960}
-            cy={800 + r * 14}
-            rx={w}
-            ry={w * 0.14}
-            fill="none"
-            stroke={`rgba(34,211,238,${0.5 * (1 - ph)})`}
-            strokeWidth={2}
-            opacity={bridgeS}
-          />
-        );
-      })}
-
-      {/* 拱桥剪影 */}
-      <svg
-        width={1920}
-        height={1080}
-        style={{ position: "absolute", inset: 0, opacity: bridgeS }}
-      >
-        <defs>
-          <linearGradient id="bridgeG" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#4a6491" />
-            <stop offset="100%" stopColor="#1d2a47" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M 620 820 Q 960 640 1300 820 L 1300 850 Q 960 690 620 850 Z"
-          fill="url(#bridgeG)"
-        />
-        {/* 桥栏 */}
-        {[0, 1, 2, 3, 4, 5].map((i) => {
-          const t = (i + 0.5) / 6;
-          const x = 620 + 680 * t;
-          const y = 820 - Math.sin(Math.PI * t) * 175;
-          return <rect key={i} x={x - 3} y={y - 46} width={6} height={50} fill="#54719f" />;
-        })}
-        <rect x={600} y={770} width={720} height={7} rx={3} fill="#5f7fb2" />
-        {/* 倒影 */}
-        <path
-          d="M 620 865 Q 960 1010 1300 865"
-          fill="none"
-          stroke="rgba(74,100,145,0.6)"
-          strokeWidth={12}
-        />
-        {/* 亭子剪影（翘檐） */}
-        <g transform="translate(1540, 640)">
-          <path d="M -120 0 Q -70 -52 0 -60 Q 70 -52 120 0 L 96 6 L -96 6 Z" fill="#33476e" />
-          <path d="M -132 4 Q -120 -6 -108 2 L -116 12 Z" fill="#33476e" />
-          <path d="M 132 4 Q 120 -6 108 2 L 116 12 Z" fill="#33476e" />
-          <rect x={-6} y={-92} width={12} height={34} fill="#33476e" />
-          <circle cx={0} cy={-96} r={7} fill="#4a6491" />
-          <rect x={-18} y={6} width={36} height={74} fill="#2a3a5c" />
-          <rect x={-98} y={80} width={196} height={10} rx={4} fill="#33476e" />
-        </g>
-        {/* 亭子倒影 */}
-        <g transform="translate(1540, 940) scale(1,-0.5)" opacity={0.3}>
-          <path d="M -120 0 Q -70 -52 0 -60 Q 70 -52 120 0 L 96 6 L -96 6 Z" fill="#33476e" />
-          <rect x={-18} y={6} width={36} height={74} fill="#2a3a5c" />
-        </g>
-      </svg>
+      {/* 主影像：江南园林 · 兴国塔（Ken Burns 推镜） */}
+      <KenBurnsPhoto src="photos/garden-pagoda.jpg" zoomDir="in" panX={-24} dim={0.42} fadeIn={10} />
+      <ParticleField count={28} color={C.cyan} seed="cp" speed={0.35} size={1.8} />
+      <PhotoChip text="长江之滨 · 江南园林" color={C.green} delay={18} />
 
       {/* 文案 */}
       <div style={{ position: "absolute", top: 110, left: 160 }}>
@@ -402,7 +296,8 @@ export const Campus: React.FC = () => {
                   border: "1px solid rgba(52,211,153,0.45)",
                   borderRadius: 14,
                   padding: "14px 26px",
-                  background: "rgba(52,211,153,0.08)",
+                  background: "rgba(6,15,20,0.62)",
+                  backdropFilter: "blur(4px)",
                   opacity: s,
                   transform: `translateY(${(1 - s) * 30}px)`,
                 }}
@@ -503,8 +398,21 @@ export const RedBoat: React.FC = () => {
         })}
       </svg>
 
-      {/* 三节点卡片 */}
-      <div style={{ position: "absolute", bottom: 130, left: 160, display: "flex", gap: 40 }}>
+      {/* 三节点卡片（前段展示，照片段淡出） */}
+      <div
+        style={{
+          position: "absolute",
+          bottom: 130,
+          left: 160,
+          display: "flex",
+          gap: 40,
+          opacity: interpolate(frame, [135, 152], [1, 0], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+          }),
+          transition: "none",
+        }}
+      >
         {nodes.map((n, i) => {
           const s = spring({ frame: frame - 60 - i * 26, fps, config: { damping: 14 } });
           return (
@@ -542,6 +450,16 @@ export const RedBoat: React.FC = () => {
           );
         })}
       </div>
+
+      {/* 实拍影像段：40 周年模拟渡江 + 授旗现场 */}
+      <Sequence from={150} durationInFrames={75}>
+        <KenBurnsPhoto src="photos/boat-cross40.jpg" zoomDir="in" panX={-16} dim={0.42} fadeIn={8} />
+        <PhotoChip text="「渡江第一船中队」创建 40 周年 · 模拟渡江活动" color={C.red} delay={14} />
+      </Sequence>
+      <Sequence from={225} durationInFrames={75}>
+        <KenBurnsPhoto src="photos/boat-flag40.jpg" zoomDir="out" panX={16} dim={0.42} fadeIn={8} />
+        <PhotoChip text="第 41 任「渡江第一船中队」授旗现场" color={C.gold} delay={14} />
+      </Sequence>
     </div>
   );
 };

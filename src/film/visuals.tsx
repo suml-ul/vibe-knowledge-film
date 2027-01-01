@@ -1,6 +1,6 @@
 import React from "react";
-import { useCurrentFrame, interpolate, random } from "remotion";
-import { C } from "./theme";
+import { useCurrentFrame, interpolate, random, Img, staticFile, Easing } from "remotion";
+import { C, FONT_SANS } from "./theme";
 
 // 程序化粒子场：漂浮光点 + 缓慢连线
 export const ParticleField: React.FC<{
@@ -106,4 +106,113 @@ export const Counter: React.FC<{
     extrapolateRight: "clamp",
   });
   return <span style={style}>{v.toFixed(decimals)}</span>;
+};
+
+/* ---------- 实拍照片 Ken Burns 运镜（宣传片影像层） ---------- */
+export const KenBurnsPhoto: React.FC<{
+  src: string;
+  zoomDir?: "in" | "out";
+  panX?: number;
+  opacity?: number;
+  dim?: number;
+  saturate?: boolean;
+  fadeIn?: number;
+}> = ({
+  src,
+  zoomDir = "in",
+  panX = 0,
+  opacity = 1,
+  dim = 0.4,
+  saturate = true,
+  fadeIn = 8,
+}) => {
+  const frame = useCurrentFrame();
+  const scale = interpolate(frame, [0, 180], zoomDir === "in" ? [1.05, 1.18] : [1.18, 1.05], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "extend",
+    easing: Easing.bezier(0.25, 0.1, 0.25, 1),
+  });
+  const x = panX * interpolate(frame, [0, 180], [0, 1], {
+    extrapolateRight: "extend",
+  });
+  const fin = interpolate(frame, [0, fadeIn], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  return (
+    <div style={{ position: "absolute", inset: 0, overflow: "hidden", opacity: fin * opacity }}>
+      <Img
+        src={staticFile(src)}
+        style={{
+          position: "absolute",
+          inset: 0,
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+          transform: `scale(${scale}) translateX(${x}px)`,
+          filter: saturate ? "saturate(1.18) contrast(1.06) brightness(0.92)" : "none",
+        }}
+      />
+      {/* 压暗渐变，保证文字可读 */}
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          background: `linear-gradient(180deg, rgba(3,6,15,${dim + 0.15}) 0%, rgba(3,6,15,${dim * 0.35}) 45%, rgba(3,6,15,${dim + 0.2}) 100%)`,
+        }}
+      />
+    </div>
+  );
+};
+
+/* 照片字幕角标 */
+export const PhotoChip: React.FC<{
+  text: string;
+  color?: string;
+  delay?: number;
+}> = ({ text, color = C.cyan, delay = 12 }) => {
+  const frame = useCurrentFrame();
+  const s = interpolate(frame, [delay, delay + 12], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 120,
+        bottom: 150,
+        opacity: s,
+        transform: `translateY(${(1 - s) * 24}px)`,
+        display: "flex",
+        alignItems: "center",
+        gap: 16,
+      }}
+    >
+      <div
+        style={{
+          width: 6,
+          height: 44,
+          borderRadius: 3,
+          background: color,
+          boxShadow: `0 0 14px ${color}`,
+        }}
+      />
+      <div
+        style={{
+          fontFamily: FONT_SANS,
+          fontWeight: 700,
+          fontSize: 28,
+          color: C.white,
+          letterSpacing: 4,
+          background: "rgba(3,6,15,0.62)",
+          padding: "12px 28px",
+          borderRadius: 10,
+          border: `1px solid ${color}55`,
+        }}
+      >
+        {text}
+      </div>
+    </div>
+  );
 };

@@ -235,6 +235,12 @@ const SfxTrack: React.FC = () => (
         <Audio src={staticFile("sfx/tick.wav")} volume={0.4} />
       </Sequence>
     ))}
+    {/* 实拍照片切换点 whoosh */}
+    {[990, 1065, 1740, 1800].map((t, i) => (
+      <Sequence key={"p" + i} from={t - 6} durationInFrames={26}>
+        <Audio src={staticFile("sfx/whoosh.wav")} volume={0.4} />
+      </Sequence>
+    ))}
   </>
 );
 
