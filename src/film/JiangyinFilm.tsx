@@ -232,26 +232,26 @@ const SfxTrack: React.FC = () => (
         <Audio src={staticFile("sfx/impact.wav")} volume={0.42 - i * 0.06} />
       </Sequence>
     ))}
-    {/* 文脉时间轴节点 tick（95/119/168/247/319/375/423） */}
-    {[95, 119, 168, 247, 319, 375, 423].map((t, i) => (
+    {/* 文脉时间轴节点 tick（v4 快节奏 95/115/135/157/181/205） */}
+    {[95, 115, 135, 157, 181, 205].map((t, i) => (
       <Sequence key={"t" + i} from={t} durationInFrames={12}>
         <Audio src={staticFile("sfx/tick.wav")} volume={0.4} />
       </Sequence>
     ))}
-    {/* 棋子落盘 tick（loop2 拍点 1222/1293/1366） */}
-    {[1222, 1293, 1366].map((t, i) => (
+    {/* 棋子落盘 tick（v4 连走 1222/1249/1276/1303/1330） */}
+    {[1222, 1249, 1276, 1303, 1330].map((t, i) => (
       <Sequence key={"c" + i} from={t} durationInFrames={12}>
         <Audio src={staticFile("sfx/tick.wav")} volume={0.45} />
       </Sequence>
     ))}
-    {/* 实拍照片切换 whoosh（960/1013/1621/1677） */}
-    {[960, 1013, 1621, 1677].map((t, i) => (
+    {/* 实拍照片切换 whoosh（480/960/1013/1575/1635） */}
+    {[480, 960, 1013, 1575, 1635].map((t, i) => (
       <Sequence key={"p" + i} from={t - 6} durationInFrames={26}>
         <Audio src={staticFile("sfx/whoosh.wav")} volume={0.42} />
       </Sequence>
     ))}
-    {/* 足迹数字 pop（1829/1884/1932/2012） */}
-    {[1829, 1884, 1932, 2012].map((t, i) => (
+    {/* 足迹数字 pop（1825/1850/1880/1915，首击由 1805 impact 负责） */}
+    {[1825, 1850, 1880, 1915].map((t, i) => (
       <Sequence key={"n" + i} from={t} durationInFrames={12}>
         <Audio src={staticFile("sfx/tick.wav")} volume={0.38} />
       </Sequence>

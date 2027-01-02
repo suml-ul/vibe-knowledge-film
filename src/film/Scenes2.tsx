@@ -28,11 +28,12 @@ export const Chess: React.FC = () => {
   for (let r = 0; r < 8; r++)
     for (let c = 0; c < 8; c++) cells.push({ r, c });
 
-  // 走子动画：踩拍（rel 24/95/168 → abs 1222/1293/1366）
+  // 走子动画（v4 提速：0.9s 一步连走 4 步，同一颗子连续行棋）
   const moves = [
     { from: [1, 2], to: [3, 4], t0: 24, t1: 52 },
-    { from: [6, 5], to: [4, 3], t0: 95, t1: 123 },
-    { from: [3, 4], to: [5, 6], t0: 168, t1: 196 },
+    { from: [3, 4], to: [5, 6], t0: 51, t1: 79 },
+    { from: [5, 6], to: [3, 2], t0: 78, t1: 106 },
+    { from: [3, 2], to: [4, 3], t0: 105, t1: 133 },
   ];
 
   return (
@@ -151,7 +152,7 @@ export const Chess: React.FC = () => {
         }}
       >
         {stats.map((s, i) => {
-          const sp = spring({ frame: frame - 80 - i * 16, fps, config: { damping: 13, stiffness: 200, mass: 0.7 } });
+          const sp = spring({ frame: frame - 48 - i * 10, fps, config: { damping: 13, stiffness: 210, mass: 0.7 } });
           return (
             <div
               key={i}
@@ -219,14 +220,14 @@ export const Maker: React.FC = () => {
     <div style={{ position: "absolute", inset: 0, background: "#221812" }}>
       <AuroraBg colors={["#8a5a24", "#5a3a16"]} intensity={0.28} />
 
-      {/* 电路网络（rel 0-170 展示，照片段淡出） */}
+      {/* 电路网络（v4 提速：rel 0-120 展示即切照片） */}
       <svg
         width={1920}
         height={1080}
         style={{
           position: "absolute",
           inset: 0,
-          opacity: interpolate(frame, [168, 178], [1, 0], {
+          opacity: interpolate(frame, [118, 128], [1, 0], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
@@ -277,11 +278,11 @@ export const Maker: React.FC = () => {
         </h1>
       </div>
 
-      {/* 悬浮标签卡（rel 70-170） */}
+      {/* 悬浮标签卡（v4 提速：rel 40-105 快出快收） */}
       {labels.map((l, i) => {
-        const s = spring({ frame: frame - 66 - i * 14, fps, config: { damping: 13, stiffness: 200, mass: 0.7 } });
+        const s = spring({ frame: frame - 40 - i * 12, fps, config: { damping: 13, stiffness: 210, mass: 0.7 } });
         const float = Math.sin(frame / 30 + i * 1.3) * 8;
-        const fade = interpolate(frame, [100, 115], [1, 0], {
+        const fade = interpolate(frame, [95, 108], [1, 0], {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
         });
@@ -318,15 +319,27 @@ export const Maker: React.FC = () => {
         );
       })}
 
-      {/* 实拍影像段（rel 176/232 → abs 1621/1677） */}
-      <Sequence from={176} durationInFrames={56}>
+      {/* 实拍影像段（v4 提速：rel 130/190 快切；尾段 300 起压暗蓄向 DROP2） */}
+      <Sequence from={130} durationInFrames={60}>
         <KenBurnsPhoto src="photos/maker-speech.jpg" zoomDir="in" panX={-14} dim={0.4} fadeIn={6} />
         <PhotoChip text="首届校园创客大赛 · 承办校致辞" color={C.violet} delay={10} />
       </Sequence>
-      <Sequence from={232} durationInFrames={128}>
+      <Sequence from={190} durationInFrames={170}>
         <KenBurnsPhoto src="photos/maker-scene.jpg" zoomDir="out" panX={14} dim={0.4} fadeIn={6} />
         <PhotoChip text="99 所学校 · 700 余名选手同场竞技" color={C.amber} delay={10} />
       </Sequence>
+      {/* DROP2 前蓄力压暗（rel 300-352，配合 riser） */}
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          background: "#140c07",
+          opacity: interpolate(frame, [300, 352], [0, 0.55], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+          }),
+        }}
+      />
     </div>
   );
 };
@@ -343,8 +356,8 @@ export const Numbers: React.FC = () => {
     { n: 28, label: "近三年国家级荣誉", suffix: "项", color: C.gold },
     { n: 378, label: "近三年省级荣誉", suffix: "项", color: C.pink },
   ];
-  // pop 帧（踩拍：rel 0/24/79/127/207 → abs 1805/1829/1884/1932/2012）
-  const popAt = [0, 24, 79, 127, 207];
+  // pop 帧（v4 提速：密集爆发 rel 0/20/45/75/110）
+  const popAt = [0, 20, 45, 75, 110];
 
   return (
     <div style={{ position: "absolute", inset: 0, background: C.bg2 }}>
@@ -423,7 +436,7 @@ export const Numbers: React.FC = () => {
           bottom: 165,
           width: "100%",
           textAlign: "center",
-          opacity: interpolate(frame, [255, 270], [0, 1], {
+          opacity: interpolate(frame, [150, 165], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),

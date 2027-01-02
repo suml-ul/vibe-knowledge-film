@@ -135,8 +135,8 @@ const HISTORY_NODES = [
   { year: "2000", label: "初高中分离", note: "初中部由此形成" },
   { year: "2013", label: "独立建制", note: "市教育局直属公办初中" },
 ];
-// 节点弹入帧（场景内相对帧，对应 BGM onset 95/119/168/247/319/375）
-const NODE_DELAYS = [0, 24, 73, 152, 224, 280];
+// 节点弹入帧（v4 提速：0.6-0.8s 一个，3.7s 铺完 6 节点，不再拖节奏）
+const NODE_DELAYS = [0, 20, 40, 62, 86, 110];
 
 export const History: React.FC = () => {
   const frame = useCurrentFrame();
@@ -168,6 +168,20 @@ export const History: React.FC = () => {
             background: `linear-gradient(90deg, ${C.gold}, ${C.violet})`,
             boxShadow: `0 2px 14px rgba(217,164,65,0.4)`,
             borderRadius: 2,
+          }}
+        />
+        {/* 光珠沿时间轴往返流动（中段不静止） */}
+        <div
+          style={{
+            position: "absolute",
+            top: -4,
+            left: 8 + (lineW - 16) * ((frame % 80) / 80),
+            width: 9,
+            height: 9,
+            borderRadius: "50%",
+            background: C.paper,
+            boxShadow: `0 0 16px ${C.gold}`,
+            opacity: frame > 8 ? 0.85 : 0,
           }}
         />
         <div style={{ display: "flex", marginTop: -9 }}>
@@ -239,7 +253,7 @@ export const History: React.FC = () => {
         </div>
       </div>
 
-      {/* 底部手写批注（rel 328 起） */}
+      {/* 底部手写批注（rel 135 起，紧跟节点铺完） */}
       <div
         style={{
           ...handNote(30, C.dim),
@@ -247,7 +261,7 @@ export const History: React.FC = () => {
           bottom: 100,
           width: "100%",
           textAlign: "center",
-          opacity: interpolate(frame, [328, 340], [0, 1], {
+          opacity: interpolate(frame, [135, 147], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
@@ -260,7 +274,7 @@ export const History: React.FC = () => {
   );
 };
 
-/* ============ S3 校园（园林影像 · 蓄力段） 479-607 ============ */
+/* ============ S3 校园（双镜头快切 · 蓄力段） 380-607 ============ */
 export const Campus: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -269,9 +283,16 @@ export const Campus: React.FC = () => {
 
   return (
     <div style={{ position: "absolute", inset: 0, background: C.bg2 }}>
-      {/* 主影像：江南园林 · 兴国塔（Ken Burns 推镜） */}
-      <KenBurnsPhoto src="photos/garden-pagoda.jpg" zoomDir="in" panX={-24} dim={0.42} fadeIn={8} />
-      <PhotoChip text="长江之滨 · 江南园林" color={C.green} delay={14} />
+      {/* 镜头一：江南园林 · 兴国塔（rel 0-100） */}
+      <Sequence from={0} durationInFrames={100}>
+        <KenBurnsPhoto src="photos/garden-pagoda.jpg" zoomDir="in" panX={-24} dim={0.42} fadeIn={8} />
+        <PhotoChip text="长江之滨 · 江南园林" color={C.green} delay={14} />
+      </Sequence>
+      {/* 镜头二：江城暮色航拍（rel 100 起，蓄向 DROP1） */}
+      <Sequence from={100} durationInFrames={127}>
+        <KenBurnsPhoto src="photos/city-night.jpg" zoomDir="out" panX={18} dim={0.5} fadeIn={8} />
+        <PhotoChip text="澄江西路 248 号" color={C.gold} delay={16} />
+      </Sequence>
 
       {/* 文案（快速入） */}
       <div style={{ position: "absolute", top: 110, left: 160 }}>
@@ -320,8 +341,8 @@ export const Motto: React.FC = () => {
     { t: "合·成课程", d: "无锡市教学成果一等奖" },
     { t: "三学课堂", d: "学思知行的日常实践" },
   ];
-  // 卡片入帧（abs 734/758/814/845 → rel 127/151/207/238）
-  const cardAt = [127, 151, 207, 238];
+  // 卡片入帧（v4 提速：0.47s 一张，快出快收）
+  const cardAt = [118, 132, 146, 160];
 
   return (
     <div style={{ position: "absolute", inset: 0, background: C.bg }}>
