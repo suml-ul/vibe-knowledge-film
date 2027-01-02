@@ -1,8 +1,8 @@
 import React from "react";
-import { useCurrentFrame, interpolate, random, Img, staticFile, Easing } from "remotion";
-import { C, FONT_SANS } from "./theme";
+import { useCurrentFrame, interpolate, spring, random, Img, staticFile, Easing } from "remotion";
+import { C, FONT_SANS, FONT_HAND, FONT_SERIF } from "./theme";
 
-// 程序化粒子场：漂浮光点 + 缓慢连线
+// 程序化粒子场：暖色微尘（粉_m 这类漂浮颗粒，克制、不连线）
 export const ParticleField: React.FC<{
   count?: number;
   color?: string;
@@ -24,41 +24,20 @@ export const ParticleField: React.FC<{
       {pts.map((p, i) => {
         const x = (p.x + p.vx * frame * speed + 1920) % 1920;
         const y = (p.y + p.vy * frame * speed + 1080) % 1080;
-        const alpha = 0.15 + 0.35 * (0.5 + 0.5 * Math.sin(frame * 0.08 + p.tw));
+        const alpha = 0.12 + 0.3 * (0.5 + 0.5 * Math.sin(frame * 0.08 + p.tw));
         return (
           <circle key={i} cx={x} cy={y} r={p.s} fill={color} opacity={alpha} />
-        );
-      })}
-      {pts.slice(0, Math.floor(count / 2)).map((p, i) => {
-        const q = pts[(i + 3) % count];
-        const x1 = (p.x + p.vx * frame * speed + 1920) % 1920;
-        const y1 = (p.y + p.vy * frame * speed + 1080) % 1080;
-        const x2 = (q.x + q.vx * frame * speed + 1920) % 1920;
-        const y2 = (q.y + q.vy * frame * speed + 1080) % 1080;
-        const d = Math.hypot(x1 - x2, y1 - y2);
-        if (d > 260) return null;
-        return (
-          <line
-            key={"l" + i}
-            x1={x1}
-            y1={y1}
-            x2={x2}
-            y2={y2}
-            stroke={color}
-            strokeWidth={0.6}
-            opacity={0.12 * (1 - d / 260)}
-          />
         );
       })}
     </svg>
   );
 };
 
-// 呼吸渐变光晕背景
+// 呼吸渐变光晕背景（暖色：夕照/灯光感）
 export const AuroraBg: React.FC<{
   colors?: string[];
   intensity?: number;
-}> = ({ colors = [C.violet, C.cyan], intensity = 0.35 }) => {
+}> = ({ colors = [C.amber, C.violet], intensity = 0.3 }) => {
   const frame = useCurrentFrame();
   const a = intensity * (0.75 + 0.25 * Math.sin(frame / 40));
   return (
@@ -101,14 +80,14 @@ export const Counter: React.FC<{
   style?: React.CSSProperties;
 }> = ({ value, from = 0, decimals = 0, style }) => {
   const frame = useCurrentFrame();
-  const v = interpolate(frame, [0, 45], [from, value], {
+  const v = interpolate(frame, [0, 40], [from, value], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
   return <span style={style}>{v.toFixed(decimals)}</span>;
 };
 
-/* ---------- 实拍照片 Ken Burns 运镜（宣传片影像层） ---------- */
+/* ---------- 实拍照片 Ken Burns 运镜（暖胶片调色） ---------- */
 export const KenBurnsPhoto: React.FC<{
   src: string;
   zoomDir?: "in" | "out";
@@ -127,12 +106,12 @@ export const KenBurnsPhoto: React.FC<{
   fadeIn = 8,
 }) => {
   const frame = useCurrentFrame();
-  const scale = interpolate(frame, [0, 180], zoomDir === "in" ? [1.05, 1.18] : [1.18, 1.05], {
+  const scale = interpolate(frame, [0, 150], zoomDir === "in" ? [1.06, 1.2] : [1.2, 1.06], {
     extrapolateLeft: "clamp",
     extrapolateRight: "extend",
     easing: Easing.bezier(0.25, 0.1, 0.25, 1),
   });
-  const x = panX * interpolate(frame, [0, 180], [0, 1], {
+  const x = panX * interpolate(frame, [0, 150], [0, 1], {
     extrapolateRight: "extend",
   });
   const fin = interpolate(frame, [0, fadeIn], [0, 1], {
@@ -150,29 +129,31 @@ export const KenBurnsPhoto: React.FC<{
           height: "100%",
           objectFit: "cover",
           transform: `scale(${scale}) translateX(${x}px)`,
-          filter: saturate ? "saturate(1.18) contrast(1.06) brightness(0.92)" : "none",
+          filter: saturate
+            ? "sepia(0.22) saturate(1.16) contrast(1.05) brightness(0.94)"
+            : "none",
         }}
       />
-      {/* 压暗渐变，保证文字可读 */}
+      {/* 暖褐压暗渐变，保证文字可读 */}
       <div
         style={{
           position: "absolute",
           inset: 0,
-          background: `linear-gradient(180deg, rgba(3,6,15,${dim + 0.15}) 0%, rgba(3,6,15,${dim * 0.35}) 45%, rgba(3,6,15,${dim + 0.2}) 100%)`,
+          background: `linear-gradient(180deg, rgba(26,16,9,${dim + 0.18}) 0%, rgba(26,16,9,${dim * 0.35}) 45%, rgba(26,16,9,${dim + 0.22}) 100%)`,
         }}
       />
     </div>
   );
 };
 
-/* 照片字幕角标 */
+/* 照片手写批注（去模板框：细下划线 + 手写楷体，像导演在现场做的标注） */
 export const PhotoChip: React.FC<{
   text: string;
   color?: string;
   delay?: number;
-}> = ({ text, color = C.cyan, delay = 12 }) => {
+}> = ({ text, color = C.amber, delay = 12 }) => {
   const frame = useCurrentFrame();
-  const s = interpolate(frame, [delay, delay + 12], [0, 1], {
+  const s = interpolate(frame, [delay, delay + 10], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -180,39 +161,83 @@ export const PhotoChip: React.FC<{
     <div
       style={{
         position: "absolute",
-        left: 120,
-        bottom: 150,
+        left: 124,
+        bottom: 148,
         opacity: s,
-        transform: `translateY(${(1 - s) * 24}px)`,
-        display: "flex",
-        alignItems: "center",
-        gap: 16,
+        transform: `translateY(${(1 - s) * 20}px) rotate(-1.2deg)`,
       }}
     >
       <div
         style={{
-          width: 6,
-          height: 44,
-          borderRadius: 3,
-          background: color,
-          boxShadow: `0 0 14px ${color}`,
-        }}
-      />
-      <div
-        style={{
-          fontFamily: FONT_SANS,
-          fontWeight: 700,
-          fontSize: 28,
-          color: C.white,
-          letterSpacing: 4,
-          background: "rgba(3,6,15,0.62)",
-          padding: "12px 28px",
-          borderRadius: 10,
-          border: `1px solid ${color}55`,
+          fontFamily: FONT_HAND,
+          fontSize: 36,
+          color: C.paper,
+          letterSpacing: 5,
+          textShadow: "0 2px 14px rgba(20,12,6,0.85)",
+          paddingBottom: 8,
+          borderBottom: `2px solid ${color}`,
         }}
       >
         {text}
       </div>
+    </div>
+  );
+};
+
+/* 朱砂印章：盖章动效（scale 1.8→1 快速落下 + 轻微旋转），有人情味的落款 */
+export const Seal: React.FC<{
+  text: string;
+  size?: number;
+  delay?: number;
+  x?: number;
+  y?: number;
+  rotate?: number;
+}> = ({ text, size = 108, delay = 0, x = 1480, y = 640, rotate = -4 }) => {
+  const frame = useCurrentFrame();
+  const { fps } = { fps: 30 };
+  const s = spring({
+    frame: frame - delay,
+    fps,
+    config: { damping: 11, stiffness: 220, mass: 0.6 },
+  });
+  if (s <= 0) return null;
+  const chars = text.split("");
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: x,
+        top: y,
+        width: size,
+        height: size,
+        borderRadius: 12,
+        background: "linear-gradient(150deg, #c65f3e 0%, #a84526 100%)",
+        boxShadow: "0 8px 26px rgba(120,40,20,0.5), inset 0 0 0 3px rgba(243,233,215,0.85)",
+        display: "flex",
+        flexWrap: "wrap",
+        alignItems: "center",
+        justifyContent: "center",
+        alignContent: "center",
+        opacity: Math.min(1, s),
+        transform: `scale(${1.8 - 0.8 * s}) rotate(${rotate + (1 - s) * 6}deg)`,
+      }}
+    >
+      {chars.map((ch, i) => (
+        <span
+          key={i}
+          style={{
+            fontFamily: FONT_SERIF,
+            fontWeight: 900,
+            fontSize: size / (chars.length > 2 ? 2.6 : 2.2),
+            color: "#f6efe2",
+            lineHeight: 1.05,
+            width: chars.length > 2 ? "50%" : "100%",
+            textAlign: "center",
+          }}
+        >
+          {ch}
+        </span>
+      ))}
     </div>
   );
 };

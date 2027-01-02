@@ -5,39 +5,37 @@ import {
   interpolate,
   spring,
   Easing,
-  random,
   Sequence,
 } from "remotion";
-import { C, FONT_SERIF, FONT_SANS, headline, subLine, tagStyle } from "./theme";
-import { ParticleField, AuroraBg, Counter, KenBurnsPhoto, PhotoChip } from "./visuals";
+import { C, FONT_SERIF, FONT_SANS, FONT_HAND, headline, subLine, tagStyle, handNote } from "./theme";
+import { ParticleField, AuroraBg, Counter, KenBurnsPhoto, PhotoChip, Seal } from "./visuals";
 
-/* ============ S1 一问（冷开场） 0-240 ============ */
+/* ============ S1 一问（冷开场快问） 0-95，f95 首击切景 ============ */
 export const Opening: React.FC = () => {
   const frame = useCurrentFrame();
   const chars = ["今", "天", "，", "你", "成", "了", "什", "么", "？"];
-  const titleIn = 150;
 
   return (
     <div style={{ position: "absolute", inset: 0, background: C.bg }}>
-      <AuroraBg colors={["#312e81", "#1e3a8a"]} intensity={0.25} />
-      <ParticleField count={80} color={C.cyan} seed="op" speed={0.6} />
+      <AuroraBg colors={["#5a3218", "#3a2213"]} intensity={0.3} />
+      <ParticleField count={55} color={C.amber} seed="op" speed={0.6} />
 
-      {/* 提问大字 */}
+      {/* 提问大字（快速弹入，4+3i 帧内完成） */}
       <div
         style={{
           position: "absolute",
-          top: 400,
+          top: 380,
           left: 0,
           width: "100%",
           textAlign: "center",
         }}
       >
         {chars.map((ch, i) => {
-          const delay = 18 + i * 5;
+          const delay = 4 + i * 3;
           const s = spring({
             frame: frame - delay,
             fps: 30,
-            config: { damping: 12, stiffness: 160 },
+            config: { damping: 12, stiffness: 220, mass: 0.7 },
           });
           return (
             <span
@@ -45,13 +43,13 @@ export const Opening: React.FC = () => {
               style={{
                 fontFamily: FONT_SERIF,
                 fontWeight: 900,
-                fontSize: 130,
-                color: C.white,
+                fontSize: 132,
+                color: C.paper,
                 display: "inline-block",
-                transform: `scale(${s}) translateY(${(1 - s) * 60}px)`,
+                transform: `scale(${s}) translateY(${(1 - s) * 50}px)`,
                 opacity: s,
                 marginRight: 14,
-                textShadow: "0 0 60px rgba(34,211,238,0.35)",
+                textShadow: "0 10px 44px rgba(20,12,6,0.6)",
               }}
             >
               {ch}
@@ -60,48 +58,47 @@ export const Opening: React.FC = () => {
         })}
       </div>
 
-      {/* 287 年回答 */}
+      {/* 287 年回答（rel 52 起） */}
       <div
         style={{
-          ...subLine(30),
+          ...handNote(34, C.dim),
           position: "absolute",
-          top: 620,
+          top: 630,
           width: "100%",
           textAlign: "center",
-          opacity: interpolate(frame, [110, 135], [0, 1], {
+          opacity: interpolate(frame, [50, 62], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
         }}
       >
         有一所学校，把这个问题
-        <span style={{ color: C.cyan, fontWeight: 700 }}> 整整问了 287 年</span>
+        <span style={{ color: C.amber, fontWeight: 700 }}> 整整问了 287 年</span>
       </div>
 
-      {/* 片名 */}
-      {frame > titleIn && (
+      {/* 片名（rel 60 起，f95 首击时切景） */}
+      {frame > 58 && (
         <div
           style={{
             position: "absolute",
-            bottom: 150,
+            bottom: 140,
             width: "100%",
             textAlign: "center",
           }}
         >
           {(() => {
-            const s = spring({ frame: frame - titleIn, fps: 30, config: { damping: 14 } });
-            const glow = 0.5 + 0.5 * Math.sin(frame / 20);
+            const s = spring({ frame: frame - 60, fps: 30, config: { damping: 13, stiffness: 200 } });
             return (
               <div
                 style={{
                   fontFamily: FONT_SERIF,
                   fontWeight: 900,
-                  fontSize: 54,
+                  fontSize: 56,
                   letterSpacing: 26,
-                  color: C.white,
+                  color: C.paper,
                   opacity: s,
-                  transform: `scale(${0.9 + s * 0.1})`,
-                  textShadow: `0 0 ${30 + glow * 30}px rgba(139,92,246,0.6)`,
+                  transform: `scale(${0.92 + s * 0.08})`,
+                  textShadow: "0 8px 30px rgba(20,12,6,0.55)",
                 }}
               >
                 江阴初级中学
@@ -111,11 +108,11 @@ export const Opening: React.FC = () => {
           <div
             style={{
               fontFamily: FONT_SANS,
-              fontSize: 20,
+              fontSize: 19,
               letterSpacing: 10,
               color: C.dim,
-              marginTop: 22,
-              opacity: interpolate(frame, [titleIn + 15, titleIn + 35], [0, 0.9], {
+              marginTop: 20,
+              opacity: interpolate(frame, [72, 85], [0, 0.9], {
                 extrapolateLeft: "clamp",
                 extrapolateRight: "clamp",
               }),
@@ -129,7 +126,7 @@ export const Opening: React.FC = () => {
   );
 };
 
-/* ============ S2 文脉（时间轴） 240-600 ============ */
+/* ============ S2 文脉（时间轴踩拍） 95-479 ============ */
 const HISTORY_NODES = [
   { year: "1738", label: "澄江书院", note: "乾隆三年 · 城东栖霞精舍" },
   { year: "1758", label: "暨阳书院", note: "学使李因培题名" },
@@ -138,10 +135,12 @@ const HISTORY_NODES = [
   { year: "2000", label: "初高中分离", note: "初中部由此形成" },
   { year: "2013", label: "独立建制", note: "市教育局直属公办初中" },
 ];
+// 节点弹入帧（场景内相对帧，对应 BGM onset 95/119/168/247/319/375）
+const NODE_DELAYS = [0, 24, 73, 152, 224, 280];
 
 export const History: React.FC = () => {
   const frame = useCurrentFrame();
-  const lineW = interpolate(frame, [10, 120], [0, 1560], {
+  const lineW = interpolate(frame, [0, 120], [0, 1560], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.bezier(0.4, 0, 0.2, 1),
@@ -149,9 +148,9 @@ export const History: React.FC = () => {
 
   return (
     <div style={{ position: "absolute", inset: 0, background: C.bg2 }}>
-      {/* 实景底：江阴城市航拍（暗化 Ken Burns） */}
-      <KenBurnsPhoto src="photos/city-day.jpg" zoomDir="in" panX={-18} dim={0.72} opacity={0.55} fadeIn={30} />
-      <ParticleField count={40} color={C.gold} seed="hi" speed={0.4} size={2} />
+      {/* 实景底：江阴城市航拍（暖调 Ken Burns） */}
+      <KenBurnsPhoto src="photos/city-day.jpg" zoomDir="in" panX={-18} dim={0.72} opacity={0.55} fadeIn={20} />
+      <ParticleField count={36} color={C.gold} seed="hi" speed={0.4} size={2} />
 
       <div style={{ position: "absolute", top: 110, left: 160 }}>
         <span style={tagStyle(C.gold)}>文脉三百载</span>
@@ -160,24 +159,24 @@ export const History: React.FC = () => {
         </h1>
       </div>
 
-      {/* 主时间轴 */}
+      {/* 主时间轴（节点踩拍弹入） */}
       <div style={{ position: "absolute", top: 480, left: 160, width: 1600 }}>
         <div
           style={{
             height: 3,
             width: lineW,
             background: `linear-gradient(90deg, ${C.gold}, ${C.violet})`,
-            boxShadow: `0 0 18px ${C.gold}88`,
+            boxShadow: `0 2px 14px rgba(217,164,65,0.4)`,
             borderRadius: 2,
           }}
         />
         <div style={{ display: "flex", marginTop: -9 }}>
           {HISTORY_NODES.map((n, i) => {
-            const delay = 22 + i * 30;
+            const delay = NODE_DELAYS[i];
             const s = spring({
               frame: frame - delay,
               fps: 30,
-              config: { damping: 13, stiffness: 150 },
+              config: { damping: 13, stiffness: 200, mass: 0.7 },
             });
             const last = i === HISTORY_NODES.length - 1;
             return (
@@ -196,7 +195,7 @@ export const History: React.FC = () => {
                     height: last ? 20 : 14,
                     borderRadius: "50%",
                     background: last ? C.violet : C.gold,
-                    boxShadow: `0 0 ${last ? 30 : 14}px ${last ? C.violet : C.gold}`,
+                    boxShadow: last ? "0 0 22px rgba(198,95,62,0.7)" : "0 0 12px rgba(217,164,65,0.6)",
                     marginLeft: -7,
                   }}
                 />
@@ -205,9 +204,8 @@ export const History: React.FC = () => {
                     fontFamily: FONT_SERIF,
                     fontWeight: 900,
                     fontSize: 52,
-                    color: last ? C.violet : C.white,
+                    color: last ? C.violet : C.paper,
                     marginTop: 26,
-                    textShadow: last ? `0 0 30px ${C.violet}` : "none",
                   }}
                 >
                   {n.year}
@@ -241,28 +239,28 @@ export const History: React.FC = () => {
         </div>
       </div>
 
-      {/* 底部金句 */}
+      {/* 底部手写批注（rel 328 起） */}
       <div
         style={{
-          ...subLine(24),
+          ...handNote(30, C.dim),
           position: "absolute",
           bottom: 100,
           width: "100%",
           textAlign: "center",
-          opacity: interpolate(frame, [180, 210], [0, 1], {
+          opacity: interpolate(frame, [328, 340], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
         }}
       >
         澄江书院 → 暨阳书院 → 礼延书院 → 新学 → 初中部 →
-        <span style={{ color: C.violet, fontWeight: 700 }}> 江阴初级中学</span>
+        <span style={{ color: C.violet }}> 江阴初级中学</span>
       </div>
     </div>
   );
 };
 
-/* ============ S3 校园（实拍影像 · 宣传片段落） 600-840 ============ */
+/* ============ S3 校园（园林影像 · 蓄力段） 479-607 ============ */
 export const Campus: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -270,21 +268,20 @@ export const Campus: React.FC = () => {
   const facts = ["占地约 11.3 万㎡", "建筑面积 6 万㎡", "中西合璧", "泮池 · 文脉公园"];
 
   return (
-    <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg,#0a1020 0%,#101830 55%,#1a2540 100%)" }}>
+    <div style={{ position: "absolute", inset: 0, background: C.bg2 }}>
       {/* 主影像：江南园林 · 兴国塔（Ken Burns 推镜） */}
-      <KenBurnsPhoto src="photos/garden-pagoda.jpg" zoomDir="in" panX={-24} dim={0.42} fadeIn={10} />
-      <ParticleField count={28} color={C.cyan} seed="cp" speed={0.35} size={1.8} />
-      <PhotoChip text="长江之滨 · 江南园林" color={C.green} delay={18} />
+      <KenBurnsPhoto src="photos/garden-pagoda.jpg" zoomDir="in" panX={-24} dim={0.42} fadeIn={8} />
+      <PhotoChip text="长江之滨 · 江南园林" color={C.green} delay={14} />
 
-      {/* 文案 */}
+      {/* 文案（快速入） */}
       <div style={{ position: "absolute", top: 110, left: 160 }}>
         <span style={tagStyle(C.green)}>校园</span>
         <h1 style={{ ...headline(96), marginTop: 28 }}>
           一座会呼吸的<span style={{ color: C.green }}>园林</span>
         </h1>
-        <div style={{ display: "flex", gap: 22, marginTop: 36 }}>
+        <div style={{ display: "flex", gap: 18, marginTop: 34 }}>
           {facts.map((f, i) => {
-            const s = spring({ frame: frame - 55 - i * 12, fps, config: { damping: 14 } });
+            const s = spring({ frame: frame - 22 - i * 10, fps, config: { damping: 13, stiffness: 210, mass: 0.7 } });
             return (
               <div
                 key={i}
@@ -292,14 +289,12 @@ export const Campus: React.FC = () => {
                   fontFamily: FONT_SANS,
                   fontWeight: 700,
                   fontSize: 24,
-                  color: C.white,
-                  border: "1px solid rgba(52,211,153,0.45)",
-                  borderRadius: 14,
-                  padding: "14px 26px",
-                  background: "rgba(6,15,20,0.62)",
-                  backdropFilter: "blur(4px)",
+                  color: C.paper,
+                  borderBottom: "2px solid rgba(154,168,120,0.7)",
+                  paddingBottom: 8,
                   opacity: s,
-                  transform: `translateY(${(1 - s) * 30}px)`,
+                  transform: `translateY(${(1 - s) * 26}px)`,
+                  textShadow: "0 2px 12px rgba(20,12,6,0.8)",
                 }}
               >
                 {f}
@@ -312,13 +307,137 @@ export const Campus: React.FC = () => {
   );
 };
 
-/* ============ S4 渡江（第一船中队） 840-1140 ============ */
+/* ============ S4 校训（DROP1 · 今日何成砸落） 607-862 ============ */
+export const Motto: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const chars = ["今", "日", "何", "成"];
+  // 四字落地帧（踩拍：abs 607/631/655/686 → rel 0/24/48/79）
+  const landAt = [0, 24, 48, 79];
+  const cards = [
+    { t: "问·辨课堂", d: "以问启学 · 以辨明理" },
+    { t: "书院答问", d: "每个班级的问与答文化栏" },
+    { t: "合·成课程", d: "无锡市教学成果一等奖" },
+    { t: "三学课堂", d: "学思知行的日常实践" },
+  ];
+  // 卡片入帧（abs 734/758/814/845 → rel 127/151/207/238）
+  const cardAt = [127, 151, 207, 238];
+
+  return (
+    <div style={{ position: "absolute", inset: 0, background: C.bg }}>
+      <AuroraBg colors={["#6b3a1e", "#8a4a28"]} intensity={0.32} />
+      <ParticleField count={60} color={C.violet} seed="mo" speed={0.8} size={2.5} />
+
+      {/* 巨型四字（逐字砸落，落点即重拍） */}
+      <div
+        style={{
+          position: "absolute",
+          top: 220,
+          width: "100%",
+          textAlign: "center",
+        }}
+      >
+        {chars.map((ch, i) => {
+          const s = spring({
+            frame: frame - landAt[i],
+            fps,
+            config: { damping: 10, stiffness: 180, mass: 0.8 },
+          });
+          return (
+            <span
+              key={i}
+              style={{
+                fontFamily: FONT_SERIF,
+                fontWeight: 900,
+                fontSize: 224,
+                display: "inline-block",
+                margin: "0 18px",
+                color: i === 3 ? C.violet : C.paper,
+                transform: `scale(${s}) translateY(${(1 - s) * -40}px)`,
+                opacity: s,
+                textShadow: "0 14px 50px rgba(20,12,6,0.55)",
+              }}
+            >
+              {ch}
+            </span>
+          );
+        })}
+        {/* 朱砂印章：四字落定后盖下（rel 95，abs 702） */}
+        <Seal text="百年一问" size={104} delay={95} x={1490} y={300} rotate={-5} />
+      </div>
+
+      {/* 百年一问注解 */}
+      <div
+        style={{
+          ...subLine(30),
+          position: "absolute",
+          top: 600,
+          width: "100%",
+          textAlign: "center",
+          letterSpacing: 14,
+          opacity: interpolate(frame, [88, 100], [0, 1], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+          }),
+        }}
+      >
+        —— 源自书院时代的「百年一问」
+      </div>
+
+      {/* 四卡片（踩拍弹入） */}
+      <div
+        style={{
+          position: "absolute",
+          bottom: 110,
+          left: 160,
+          display: "flex",
+          gap: 24,
+        }}
+      >
+        {cards.map((c, i) => {
+          const s = spring({ frame: frame - cardAt[i], fps, config: { damping: 13, stiffness: 200, mass: 0.7 } });
+          return (
+            <div
+              key={i}
+              style={{
+                width: 390,
+                padding: "24px 30px",
+                borderRadius: 16,
+                background: "linear-gradient(145deg, rgba(198,95,62,0.14), rgba(224,164,88,0.07))",
+                border: "1px solid rgba(198,95,62,0.42)",
+                opacity: s,
+                transform: `translateY(${(1 - s) * 36}px)`,
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: FONT_SANS,
+                  fontWeight: 700,
+                  fontSize: 30,
+                  color: C.amber,
+                  letterSpacing: 4,
+                }}
+              >
+                {c.t}
+              </div>
+              <div style={{ fontFamily: FONT_SANS, fontSize: 20, color: C.dim, marginTop: 10 }}>
+                {c.d}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+/* ============ S5 渡江（实拍快切 · 踩段落点） 862-1198 ============ */
 export const RedBoat: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  // 船的航线：随波前进
-  const sailProgress = interpolate(frame, [30, 130], [0, 1], {
+  // 船的航线：0-98（abs 862-960）走完
+  const sailProgress = interpolate(frame, [10, 92], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.inOut(Easing.cubic),
@@ -333,16 +452,10 @@ export const RedBoat: React.FC = () => {
     return pts;
   });
 
-  const nodes = [
-    { year: "1949", label: "渡江第一船", note: "船工王小弟 · 首登南岸" },
-    { year: "1984", label: "中队诞生", note: "全国首创英雄中队" },
-    { year: "2024", label: "第 41 任", note: "40 周年 · 薪火相传" },
-  ];
-
   return (
-    <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg,#1a0508 0%,#2b0a10 60%,#3d0d14 100%)" }}>
-      <AuroraBg colors={["#7f1d1d", "#450a0a"]} intensity={0.4} />
-      <ParticleField count={35} color={C.gold} seed="rb" speed={0.5} size={2} />
+    <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg,#26100a 0%,#3a170d 60%,#4a1e10 100%)" }}>
+      <AuroraBg colors={["#8a3a1e", "#5a2210"]} intensity={0.35} />
+      <ParticleField count={32} color={C.gold} seed="rb" speed={0.5} size={2} />
 
       <div style={{ position: "absolute", top: 110, left: 160 }}>
         <span style={tagStyle(C.red)}>红色血脉</span>
@@ -351,22 +464,22 @@ export const RedBoat: React.FC = () => {
         </h1>
       </div>
 
-      {/* 长江波涛 + 船 */}
+      {/* 长江波涛 + 船（前段 0-98；尾段 207 起再来一次收束） */}
       <svg width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
         {waves.map((pts, i) => (
           <polyline
             key={i}
             points={pts.join(" ")}
             fill="none"
-            stroke={`rgba(239,68,68,${0.5 - i * 0.1})`}
+            stroke={`rgba(198,95,62,${0.5 - i * 0.1})`}
             strokeWidth={2.5}
           />
         ))}
         {/* 航迹 */}
         <path
-          d={`M 420 ${660 - sailProgress * 0} Q 960 600 1500 ${660}`}
+          d={`M 420 660 Q 960 600 1500 660`}
           fill="none"
-          stroke="rgba(251,191,36,0.4)"
+          stroke="rgba(217,164,65,0.4)"
           strokeWidth={2}
           strokeDasharray="10 12"
         />
@@ -377,11 +490,10 @@ export const RedBoat: React.FC = () => {
           const by = 656 - Math.sin(Math.PI * t) * 24 + Math.sin(frame * 0.1) * 5;
           return (
             <g transform={`translate(${bx},${by}) rotate(${-6 + Math.sin(frame * 0.08) * 3})`}>
-              <path d="M -46 0 L 46 0 L 30 16 L -30 16 Z" fill="#7f1d1d" />
+              <path d="M -46 0 L 46 0 L 30 16 L -30 16 Z" fill="#7a2c14" />
               <rect x={-2} y={-52} width={3.5} height={52} fill="#d1a054" />
-              <path d="M 1 -50 Q 34 -30 4 -6 Z" fill="#ef4444" opacity={0.95} />
-              <path d="M -2 -44 Q -30 -24 -3 -6 Z" fill="#b91c1c" opacity={0.9} />
-              {/* 旗帜 */}
+              <path d="M 1 -50 Q 34 -30 4 -6 Z" fill="#c65f3e" opacity={0.95} />
+              <path d="M -2 -44 Q -30 -24 -3 -6 Z" fill="#a84526" opacity={0.9} />
               <path d="M 1 -52 L 1 -70 L 26 -61 L 1 -52" fill={C.gold} />
             </g>
           );
@@ -398,68 +510,34 @@ export const RedBoat: React.FC = () => {
         })}
       </svg>
 
-      {/* 三节点卡片（前段展示，照片段淡出） */}
+      {/* 实拍影像段（踩段落点快切：98/151/207 → abs 960/1013/1069） */}
+      <Sequence from={98} durationInFrames={53}>
+        <KenBurnsPhoto src="photos/boat-cross40.jpg" zoomDir="in" panX={-16} dim={0.42} fadeIn={6} />
+        <PhotoChip text="40 周年 · 模拟渡江活动" color={C.red} delay={12} />
+      </Sequence>
+      <Sequence from={151} durationInFrames={56}>
+        <KenBurnsPhoto src="photos/boat-flag40.jpg" zoomDir="out" panX={16} dim={0.42} fadeIn={6} />
+        <PhotoChip text="第 41 任授旗现场" color={C.gold} delay={12} />
+      </Sequence>
+
+      {/* 尾段手写落款（rel 250 起） */}
       <div
         style={{
+          ...handNote(40, C.paper),
           position: "absolute",
-          bottom: 130,
-          left: 160,
-          display: "flex",
-          gap: 40,
-          opacity: interpolate(frame, [135, 152], [1, 0], {
+          bottom: 150,
+          right: 170,
+          textAlign: "right",
+          opacity: interpolate(frame, [250, 268], [0, 1], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
-          transition: "none",
+          textShadow: "0 2px 16px rgba(20,12,6,0.85)",
         }}
       >
-        {nodes.map((n, i) => {
-          const s = spring({ frame: frame - 60 - i * 26, fps, config: { damping: 14 } });
-          return (
-            <div
-              key={i}
-              style={{
-                width: 460,
-                padding: "26px 34px",
-                borderRadius: 20,
-                background: "rgba(239,68,68,0.1)",
-                border: "1px solid rgba(239,68,68,0.4)",
-                opacity: s,
-                transform: `translateY(${(1 - s) * 44}px)`,
-              }}
-            >
-              <div style={{ fontFamily: FONT_SERIF, fontWeight: 900, fontSize: 44, color: C.gold }}>
-                {n.year}
-              </div>
-              <div
-                style={{
-                  fontFamily: FONT_SANS,
-                  fontWeight: 700,
-                  fontSize: 27,
-                  color: C.white,
-                  marginTop: 10,
-                  letterSpacing: 2,
-                }}
-              >
-                {n.label}
-              </div>
-              <div style={{ fontFamily: FONT_SANS, fontSize: 20, color: C.dim, marginTop: 6 }}>
-                {n.note}
-              </div>
-            </div>
-          );
-        })}
+        1984 · 中队诞生
+        <div style={{ fontSize: 30, color: C.dim, marginTop: 10 }}>英雄队旗，传到第 41 任</div>
       </div>
-
-      {/* 实拍影像段：40 周年模拟渡江 + 授旗现场 */}
-      <Sequence from={150} durationInFrames={75}>
-        <KenBurnsPhoto src="photos/boat-cross40.jpg" zoomDir="in" panX={-16} dim={0.42} fadeIn={8} />
-        <PhotoChip text="「渡江第一船中队」创建 40 周年 · 模拟渡江活动" color={C.red} delay={14} />
-      </Sequence>
-      <Sequence from={225} durationInFrames={75}>
-        <KenBurnsPhoto src="photos/boat-flag40.jpg" zoomDir="out" panX={16} dim={0.42} fadeIn={8} />
-        <PhotoChip text="第 41 任「渡江第一船中队」授旗现场" color={C.gold} delay={14} />
-      </Sequence>
     </div>
   );
 };

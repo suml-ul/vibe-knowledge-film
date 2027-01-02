@@ -8,10 +8,10 @@ import {
   interpolate,
   random,
 } from "remotion";
-import { C, FONT_SANS } from "./theme";
-import { SCENES, SUBTITLES, TRANSITIONS, BEAT_IMPACTS, RISER_AT, DURATION } from "./constants";
-import { Opening, History, Campus, RedBoat } from "./Scenes1";
-import { Motto, Chess, Maker, Numbers, Ending } from "./Scenes2";
+import { C, FONT_SANS, FONT_HAND } from "./theme";
+import { SCENES, SUBTITLES, TRANSITIONS, BEAT_IMPACTS, RISERS } from "./constants";
+import { Opening, History, Campus, Motto, RedBoat } from "./Scenes1";
+import { Chess, Maker, Numbers, Ending } from "./Scenes2";
 
 const SCENE_MAP: Record<string, React.FC> = {
   opening: Opening,
@@ -25,124 +25,119 @@ const SCENE_MAP: Record<string, React.FC> = {
   ending: Ending,
 };
 
-/* ---------- 全局叠加：暗角 + 噪点颗粒 ---------- */
+const CN_NUM = ["壹", "贰", "叁", "肆", "伍", "陆", "柒", "捌", "玖"];
+
+/* ---------- 全局叠加：暖调胶片颗粒 + 棕褐暗角（无扫描线） ---------- */
 const GrainVignette: React.FC = () => {
   const frame = useCurrentFrame();
-  const dots = new Array(220).fill(0).map((_, i) => ({
+  const dots = new Array(200).fill(0).map((_, i) => ({
     x: random(`gx${frame % 3}${i}`) * 1920,
     y: random(`gy${frame % 3}${i}`) * 1080,
-    a: random(`ga${frame % 3}${i}`) * 0.06,
-    r: 0.5 + random(`gr${frame % 3}${i}`) * 1.4,
+    a: random(`ga${frame % 3}${i}`) * 0.05,
+    r: 0.5 + random(`gr${frame % 3}${i}`) * 1.3,
   }));
   return (
     <div style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+      {/* 棕褐暗角 */}
       <div
         style={{
           position: "absolute",
           inset: 0,
           background:
-            "radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.55) 100%)",
+            "radial-gradient(ellipse at center, transparent 52%, rgba(28,14,6,0.6) 100%)",
         }}
       />
+      {/* 左上暖窗光，轻微呼吸 */}
       <div
         style={{
           position: "absolute",
           inset: 0,
           background:
-            "repeating-linear-gradient(0deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 4px)",
+            "radial-gradient(ellipse 900px 600px at 14% 4%, rgba(224,164,88,0.07), transparent 70%)",
+          opacity: 0.75 + 0.25 * Math.sin(frame / 55),
         }}
       />
-      <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, opacity: 0.5 }}>
+      {/* 胶片颗粒 */}
+      <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, opacity: 0.55 }}>
         {dots.map((d, i) => (
-          <circle key={i} cx={d.x} cy={d.y} r={d.r} fill="#fff" opacity={d.a} />
+          <circle key={i} cx={d.x} cy={d.y} r={d.r} fill="#f3e9d7" opacity={d.a} />
         ))}
       </svg>
     </div>
   );
 };
 
-/* ---------- 顶部信息条 + 底部进度条 ---------- */
-const HUD: React.FC = () => {
+/* ---------- 角标：左上竖排书签 + 右上幕数（手写楷体，无发光） ---------- */
+const CornerMark: React.FC = () => {
   const frame = useCurrentFrame();
-  const progress = frame / DURATION;
-  const scene = SCENES.find((s) => frame >= s.from && frame < s.to) ?? SCENES[SCENES.length - 1];
-  const idx = SCENES.indexOf(scene) + 1;
-
+  const scene =
+    SCENES.find((s) => frame >= s.from && frame < s.to) ?? SCENES[SCENES.length - 1];
+  const idx = SCENES.indexOf(scene);
+  const fade = interpolate(frame, [4, 16], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
   return (
-    <div style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+    <div style={{ position: "absolute", inset: 0, pointerEvents: "none", opacity: fade }}>
+      {/* 左上：竖排书签 */}
       <div
         style={{
           position: "absolute",
-          top: 44,
-          left: 60,
-          fontFamily: FONT_SANS,
-          fontSize: 20,
-          fontWeight: 700,
-          letterSpacing: 5,
-          color: "rgba(248,250,252,0.65)",
-          display: "flex",
-          alignItems: "center",
-          gap: 14,
+          top: 48,
+          left: 56,
+          writingMode: "vertical-rl",
+          fontFamily: FONT_HAND,
+          fontSize: 30,
+          color: C.violet,
+          letterSpacing: 12,
+          opacity: 0.8,
+          textShadow: "0 1px 8px rgba(20,12,6,0.6)",
         }}
       >
-        <span
-          style={{
-            width: 12,
-            height: 12,
-            borderRadius: "50%",
-            background: C.cyan,
-            boxShadow: `0 0 12px ${C.cyan}`,
-            display: "inline-block",
-          }}
-        />
-        VIBE 知识大赏 · 江阴初级中学
+        今日何成
       </div>
+      {/* 右上：幕数（手写） */}
       <div
         style={{
           position: "absolute",
-          top: 44,
+          top: 48,
           right: 60,
-          fontFamily: FONT_SANS,
-          fontSize: 20,
-          letterSpacing: 4,
-          color: "rgba(248,250,252,0.5)",
+          fontFamily: FONT_HAND,
+          fontSize: 30,
+          color: "rgba(243,233,215,0.55)",
+          letterSpacing: 6,
         }}
       >
-        第 {idx} 幕 · {scene.name}
+        {CN_NUM[idx]} · {scene.name}
       </div>
+      {/* 左下：出品小字 */}
       <div
         style={{
           position: "absolute",
-          bottom: 0,
-          left: 0,
-          height: 5,
-          width: "100%",
-          background: "rgba(255,255,255,0.08)",
+          bottom: 118,
+          left: 64,
+          fontFamily: FONT_SANS,
+          fontSize: 17,
+          color: "rgba(243,233,215,0.4)",
+          letterSpacing: 4,
         }}
       >
-        <div
-          style={{
-            height: "100%",
-            width: `${progress * 100}%`,
-            background: `linear-gradient(90deg, ${C.cyan}, ${C.violet}, ${C.pink})`,
-            boxShadow: "0 0 14px rgba(139,92,246,0.7)",
-          }}
-        />
+        vibe 知识大赏 · 江阴初级中学
       </div>
     </div>
   );
 };
 
-/* ---------- 中文字幕 ---------- */
+/* ---------- 中文字幕（暖底、更干净） ---------- */
 const SubtitleTrack: React.FC = () => {
   const frame = useCurrentFrame();
   const sub = SUBTITLES.find((s) => frame >= s.from && frame < s.to);
   if (!sub) return null;
-  const fadeIn = interpolate(frame, [sub.from, sub.from + 8], [0, 1], {
+  const fadeIn = interpolate(frame, [sub.from, sub.from + 6], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const fadeOut = interpolate(frame, [sub.to - 8, sub.to], [1, 0], {
+  const fadeOut = interpolate(frame, [sub.to - 6, sub.to], [1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -150,7 +145,7 @@ const SubtitleTrack: React.FC = () => {
     <div
       style={{
         position: "absolute",
-        bottom: 60,
+        bottom: 58,
         width: "100%",
         textAlign: "center",
         pointerEvents: "none",
@@ -161,16 +156,16 @@ const SubtitleTrack: React.FC = () => {
           fontFamily: FONT_SANS,
           fontWeight: 400,
           fontSize: 34,
-          color: "rgba(255,255,255,0.94)",
+          color: "rgba(246,239,226,0.96)",
           letterSpacing: 4,
-          background: "rgba(3,6,15,0.55)",
-          padding: "14px 36px",
-          borderRadius: 12,
+          background: "rgba(24,15,9,0.52)",
+          padding: "13px 34px",
+          borderRadius: 10,
           opacity: Math.min(fadeIn, fadeOut),
           lineHeight: 1.5,
           display: "inline-block",
           maxWidth: 1600,
-          textShadow: "0 2px 12px rgba(0,0,0,0.8)",
+          textShadow: "0 2px 10px rgba(20,12,6,0.8)",
         }}
       >
         {sub.text}
@@ -179,17 +174,17 @@ const SubtitleTrack: React.FC = () => {
   );
 };
 
-/* ---------- 幕间转场：渐变白闪 ---------- */
+/* ---------- 幕间转场：胶片过曝白闪（暖纸白，非渐变彩条） ---------- */
 const Flash: React.FC = () => {
   const frame = useCurrentFrame();
-  const a = interpolate(frame, [0, 3, 14], [0, 0.75, 0], {
+  const a = interpolate(frame, [0, 3, 12], [0, 0.62, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
   return (
     <AbsoluteFill
       style={{
-        background: `linear-gradient(120deg, ${C.cyan}, ${C.violet})`,
+        background: "#f3e9d7",
         opacity: a,
         mixBlendMode: "screen",
       }}
@@ -200,45 +195,65 @@ const Flash: React.FC = () => {
 const TransitionFlashes: React.FC = () => (
   <>
     {TRANSITIONS.map((t, i) => (
-      <Sequence key={i} from={t - 6} durationInFrames={14}>
+      <Sequence key={i} from={t - 5} durationInFrames={12}>
         <Flash />
       </Sequence>
     ))}
   </>
 );
 
-/* ---------- SFX 轨 ---------- */
+/* ---------- SFX 轨（全部踩拍） ---------- */
 const SfxTrack: React.FC = () => (
   <>
+    {/* 场景切换 whoosh */}
     {TRANSITIONS.map((t, i) => (
-      <Sequence key={"w" + i} from={t - 8} durationInFrames={30}>
+      <Sequence key={"w" + i} from={t - 7} durationInFrames={30}>
         <Audio src={staticFile("sfx/whoosh.wav")} volume={0.5} />
       </Sequence>
     ))}
+    {/* 强拍打击 */}
     {BEAT_IMPACTS.map((t, i) => (
       <Sequence key={"i" + i} from={t} durationInFrames={50}>
-        <Audio src={staticFile("sfx/impact.wav")} volume={0.55} />
+        <Audio
+          src={staticFile("sfx/impact.wav")}
+          volume={t === 607 || t === 1805 ? 0.7 : 0.5}
+        />
       </Sequence>
     ))}
-    <Sequence from={RISER_AT} durationInFrames={60}>
-      <Audio src={staticFile("sfx/riser.wav")} volume={0.5} />
-    </Sequence>
-    {/* 校训四字落地 */}
-    {[1148, 1162, 1176, 1190].map((t, i) => (
+    {/* drop 前上行 riser */}
+    {RISERS.map((t, i) => (
+      <Sequence key={"r" + i} from={t} durationInFrames={60}>
+        <Audio src={staticFile("sfx/riser.wav")} volume={0.5} />
+      </Sequence>
+    ))}
+    {/* 校训四字砸落（607/631/655/686 踩拍） */}
+    {[607, 631, 655, 686].map((t, i) => (
       <Sequence key={"m" + i} from={t} durationInFrames={40}>
-        <Audio src={staticFile("sfx/impact.wav")} volume={0.32 - i * 0.05} />
+        <Audio src={staticFile("sfx/impact.wav")} volume={0.42 - i * 0.06} />
       </Sequence>
     ))}
-    {/* 时间轴节点 tick */}
-    {[262, 292, 322, 352, 382, 412].map((t, i) => (
+    {/* 文脉时间轴节点 tick（95/119/168/247/319/375/423） */}
+    {[95, 119, 168, 247, 319, 375, 423].map((t, i) => (
       <Sequence key={"t" + i} from={t} durationInFrames={12}>
         <Audio src={staticFile("sfx/tick.wav")} volume={0.4} />
       </Sequence>
     ))}
-    {/* 实拍照片切换点 whoosh */}
-    {[990, 1065, 1740, 1800].map((t, i) => (
+    {/* 棋子落盘 tick（loop2 拍点 1222/1293/1366） */}
+    {[1222, 1293, 1366].map((t, i) => (
+      <Sequence key={"c" + i} from={t} durationInFrames={12}>
+        <Audio src={staticFile("sfx/tick.wav")} volume={0.45} />
+      </Sequence>
+    ))}
+    {/* 实拍照片切换 whoosh（960/1013/1621/1677） */}
+    {[960, 1013, 1621, 1677].map((t, i) => (
       <Sequence key={"p" + i} from={t - 6} durationInFrames={26}>
-        <Audio src={staticFile("sfx/whoosh.wav")} volume={0.4} />
+        <Audio src={staticFile("sfx/whoosh.wav")} volume={0.42} />
+      </Sequence>
+    ))}
+    {/* 足迹数字 pop（1829/1884/1932/2012） */}
+    {[1829, 1884, 1932, 2012].map((t, i) => (
+      <Sequence key={"n" + i} from={t} durationInFrames={12}>
+        <Audio src={staticFile("sfx/tick.wav")} volume={0.38} />
       </Sequence>
     ))}
   </>
@@ -247,7 +262,7 @@ const SfxTrack: React.FC = () => (
 /* ---------- BGM（循环 + 结尾淡出） ---------- */
 const BgmTrack: React.FC = () => {
   const frame = useCurrentFrame();
-  const fadeOut = interpolate(frame, [2300, 2398], [1, 0], {
+  const fadeOut = interpolate(frame, [2300, 2396], [1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -268,7 +283,7 @@ export const JiangyinFilm: React.FC = () => {
       })}
       <TransitionFlashes />
       <GrainVignette />
-      <HUD />
+      <CornerMark />
       <SubtitleTrack />
       <BgmTrack />
       <SfxTrack />

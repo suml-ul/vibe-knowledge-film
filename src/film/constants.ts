@@ -1,4 +1,6 @@
 // 影片常量：场景边界（帧）、字幕轨、SFX 时间点
+// v3：全片节拍卡点 —— 所有剪切点均落在 BGM onset 结构重拍上
+// BGM 时长 39.9412s = 1198.24 帧；loop2 起点 ≈ f1198
 export const FPS = 30;
 export const WIDTH = 1920;
 export const HEIGHT = 1080;
@@ -11,17 +13,17 @@ export interface SceneDef {
   to: number;
 }
 
-// 九幕结构
+// 九幕结构（顺序调整：校训提到渡江前，踩 DROP1）
 export const SCENES: SceneDef[] = [
-  { key: "opening", name: "一问", from: 0, to: 240 },       // 0-8s   冷开场提问
-  { key: "history", name: "文脉", from: 240, to: 600 },     // 8-20s  三百年时间轴
-  { key: "campus", name: "校园", from: 600, to: 840 },      // 20-28s 江南园林
-  { key: "redboat", name: "渡江", from: 840, to: 1140 },    // 28-38s 渡江第一船中队
-  { key: "motto", name: "校训", from: 1140, to: 1380 },     // 38-46s 今日何成
-  { key: "chess", name: "棋道", from: 1380, to: 1620 },     // 46-54s 国际跳棋
-  { key: "maker", name: "创客", from: 1620, to: 1860 },     // 54-62s 科技创客
-  { key: "numbers", name: "足迹", from: 1860, to: 2160 },   // 62-72s 数据成就
-  { key: "ending", name: "回答", from: 2160, to: 2400 },    // 72-80s 收束
+  { key: "opening", name: "一问", from: 0, to: 95 },        // 0-3.2s   冷开场快问
+  { key: "history", name: "文脉", from: 95, to: 479 },      // 3.2-16s  时间轴踩拍
+  { key: "campus", name: "校园", from: 479, to: 607 },      // 16-20.2s 园林影像蓄力
+  { key: "motto", name: "校训", from: 607, to: 862 },       // 20.2-28.7s DROP1 四字砸落
+  { key: "redboat", name: "渡江", from: 862, to: 1198 },    // 28.7-39.9s 实拍快切
+  { key: "chess", name: "棋道", from: 1198, to: 1445 },     // 39.9-48.2s loop2 静场起
+  { key: "maker", name: "创客", from: 1445, to: 1805 },     // 48.2-60.2s 蓄向 DROP2
+  { key: "numbers", name: "足迹", from: 1805, to: 2158 },   // 60.2-72s  DROP2 数字爆发
+  { key: "ending", name: "回答", from: 2158, to: 2400 },    // 72-80s    收束 + 印章
 ];
 
 export interface SubDef {
@@ -30,33 +32,34 @@ export interface SubDef {
   text: string;
 }
 
-// 全片中文字幕（无配音，字幕讲清楚）
+// 全片中文字幕（短促有力，进出踩拍）
 export const SUBTITLES: SubDef[] = [
-  { from: 30, to: 110, text: "今天，你成了什么？" },
-  { from: 118, to: 225, text: "有一所学校，把这个问题整整问了 287 年" },
-  { from: 252, to: 320, text: "1738 年，澄江书院在江阴城东创立，这是它文脉的起点" },
-  { from: 330, to: 395, text: "1758 年题名「暨阳书院」 · 1873 年更名「礼延书院」" },
-  { from: 405, to: 470, text: "1903 年，书院改办新学，向近代学校转型" },
-  { from: 480, to: 590, text: "2013 年 8 月，独立建制——江阴市教育局直属公办初中" },
-  { from: 612, to: 680, text: "澄江西路 248 号，占地约 11.3 万平方米" },
-  { from: 690, to: 830, text: "小桥流水，中西合璧——一座江南园林式的校园" },
-  { from: 855, to: 935, text: "1949 年渡江战役，江阴船工王小弟驾船首登南岸" },
-  { from: 940, to: 1015, text: "由此赢得「渡江第一船」的美名" },
-  { from: 1025, to: 1130, text: "1984 年，「渡江第一船中队」在这里诞生，英雄队旗传到第 41 任" },
-  { from: 1150, to: 1230, text: "校训「今日何成」——源自书院时代的「百年一问」" },
-  { from: 1240, to: 1370, text: "从书院答问到问·辨课堂，这个问题每天都在被回答" },
-  { from: 1395, to: 1465, text: "2018 年起，江苏省国际跳棋队六方联办入驻" },
-  { from: 1475, to: 1610, text: "亚锦赛 5 金 · 全国赛 13 金 · 世青赛 2 银 4 铜" },
-  { from: 1635, to: 1705, text: "「央馆人工智能课程」全国规模化应用试点校" },
-  { from: 1715, to: 1850, text: "2025 年，承办江阴市首届校园创客大赛：99 所学校 · 700 余名选手" },
-  { from: 1875, to: 1950, text: "75 个教学班 · 3957 名学生 · 120 名骨干教师" },
-  { from: 1960, to: 2150, text: "近三年，学生获国家级荣誉 28 项、省级荣誉 378 项——但数字从来不是答案" },
-  { from: 2170, to: 2260, text: "为每个学生的终身发展奠基" },
-  { from: 2270, to: 2390, text: "今日何成？——江阴初级中学，每天都在回答" },
+  { from: 12, to: 90, text: "今天，你成了什么？" },
+  { from: 100, to: 160, text: "1738 · 澄江书院创立，文脉由此开始" },
+  { from: 165, to: 238, text: "暨阳书院 · 礼延书院，百年弦歌不辍" },
+  { from: 245, to: 312, text: "1903 · 书院改办新学，走出书院时代" },
+  { from: 428, to: 474, text: "2013 · 独立建制，江阴市教育局直属公办初中" },
+  { from: 488, to: 600, text: "澄江西路 248 号 · 一座 11.3 万㎡的园林式校园" },
+  { from: 692, to: 780, text: "「今日何成」——源自书院时代的百年一问" },
+  { from: 790, to: 856, text: "问·辨课堂 · 合·成课程 · 三学课堂，每天都在回答" },
+  { from: 868, to: 954, text: "1949 · 渡江战役，船工王小弟驾船首登南岸" },
+  { from: 1020, to: 1062, text: "「渡江第一船」，由此得名" },
+  { from: 1078, to: 1190, text: "1984 年中队诞生，英雄队旗已传到第 41 任" },
+  { from: 1206, to: 1288, text: "2018 年起，江苏省国际跳棋队联办入驻" },
+  { from: 1300, to: 1438, text: "亚锦赛 5 金 · 全国赛 13 金 · 世青赛 2 银 4 铜" },
+  { from: 1452, to: 1538, text: "央馆人工智能课程 · 全国规模化应用试点校" },
+  { from: 1550, to: 1616, text: "2025 年，承办江阴市首届校园创客大赛" },
+  { from: 1690, to: 1798, text: "99 所学校 · 700 余名选手同场竞技" },
+  { from: 1815, to: 1900, text: "75 个教学班 · 3957 名在校学生" },
+  { from: 1910, to: 2000, text: "120 名市级以上骨干教师" },
+  { from: 2020, to: 2150, text: "近三年，国家级荣誉 28 项 · 省级荣誉 378 项" },
+  { from: 2168, to: 2260, text: "为每个学生的终身发展奠基" },
+  { from: 2272, to: 2362, text: "今日何成？——每天都在回答" },
 ];
 
-// 场景边界 whoosh + 白闪
-export const TRANSITIONS = [240, 600, 840, 1140, 1380, 1620, 1860, 2160];
-// 强拍点（BGM 分析得出，第二循环 60.15s 处为最强 drop）
-export const BEAT_IMPACTS = [150, 1008, 1804, 2200];
-export const RISER_AT = 1774; // 59.1s，drop 前 1 秒起 riser
+// 场景边界（全部踩 BGM 结构 onset）
+export const TRANSITIONS = [95, 479, 607, 862, 1198, 1445, 1805, 2158];
+// 强拍打击点：f95 首击 · f607 DROP1 · f1198 循环起点 · f1805 DROP2 · f2315 印章
+export const BEAT_IMPACTS = [95, 607, 1198, 1805, 2315];
+// drop 前起 riser（各提前 2 秒）
+export const RISERS = [547, 1745];
